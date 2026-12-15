@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="cards">
+
+  <div class="card past">
+    <span class="badge">Past Events ({{ past|length }})</span>
+    <h2>Results</h2>
+    {% for e in past %}
+      <a class="res" href="{{ url_for('event', event_id=e.id) }}">
+        <div class="res-top">
+          <span class="res-sport">{{ e.icon }} {{ e.title }}</span>
+          <span class="res-date">{{ e.start_date }}</span>
+        </div>
+        {% if e.score_a is not none %}
+        <div class="res-row {{ 'win' if e.winner == e.a_name }}"><span class="res-team">{{ e.a_name }}</span><span class="res-pts">{{ e.score_a }}</span></div>
+        <div class="res-row {{ 'win' if e.winner == e.b_name }}"><span class="res-team">{{ e.b_name }}</span><span class="res-pts">{{ e.score_b }}</span></div>
+        <div class="res-foot">
+          {% if e.winner == 'Draw' %}<span class="tag draw">Match drawn</span>{% else %}<span class="tag won">🏆 {{ e.winner }} won</span>{% endif %}
+          <span class="res-more">Details</span>
+        </div>
+        {% else %}
+        <p class="res-none">{{ e.a_name }} vs {{ e.b_name }}: result not entered yet</p>
+        {% endif %}
+      </a>
+    {% else %}<p>No finished matches yet.</p>{% endfor %}
+    <a class="btn" href="{{ url_for('events', status='past') }}">All past events</a>
+  </div>
+
+  <div class="card ongoing">
+    <span class="badge">Ongoing Events ({{ live|length }})</span>
+    <h2>Live now</h2>
+    {% for e in live %}
+      <div class="ev">
+        <h3>{{ e.icon }} {{ e.title }} <span class="livetag live">LIVE</span></h3>
+        <p class="score">{{ e.a_name }} <b>{{ e.shown_a }}</b> : <b>{{ e.shown_b }}</b> {{ e.b_name }}</p>
+        <div class="progress"><div style="width: {{ e.progress }}%"></div></div>
+        <p class="count">Ends in <b class="cd" data-seconds="{{ e.countdown }}"></b></p>
+        <ul class="meta">
+          <li><b>Date</b>{{ e.start_date }}</li>
+          <li><b>Start time</b>{{ e.start_clock }}</li>
+          <li><b>End time</b>{{ e.end_clock }}</li>
+          <li><b>Location</b>{{ e.venue }}</li>
+        </ul>
+        <a class="btn" href="{{ url_for('event', event_id=e.id) }}">View teams &amp; players</a>
+      </div>
+    {% else %}
+      <p>No match in progress.</p>
+      {% if upcoming %}<p class="count">Next up: <b>{{ upcoming[0].title }}</b> in <b class="cd" data-seconds="{{ upcoming[0].countdown }}"></b></p>{% endif %}
+    {% endfor %}
+    <a class="btn" href="{{ url_for('events', status='ongoing') }}">All live events</a>
+  </div>
+
+  <div class="card upcoming">
+    <span class="badge">Upcoming Events ({{ upcoming|length }})</span>
+    <h2>Coming up</h2>
+    {% for e in upcoming %}
+      <div class="ev">
+        <h3>{{ e.icon }} {{ e.title }}</h3>
+        <p class="tour">{{ e.tournament }}</p>
+        <p class="score">{{ e.a_name }} <span class="vs">vs</span> {{ e.b_name }}</p>
+        <p class="count">Starts in <b class="cd" data-seconds="{{ e.countdown }}"></b></p>
+        <ul class="meta">
+          <li><b>Date</b>{{ e.start_date }}</li>
+          <li><b>Start time</b>{{ e.start_clock }}</li>
+          <li><b>End time</b>{{ e.end_clock }}</li>
+          <li><b>Location</b>{{ e.venue }}</li>
+        </ul>
+        <a class="btn" href="{{ url_for('event', event_id=e.id) }}">View teams &amp; players</a>
+      </div>
+    {% else %}<p>Nothing scheduled.</p>{% endfor %}
+    <a class="btn" href="{{ url_for('events', status='upcoming') }}">All upcoming events</a>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ p.name }}</h2>
+<p><b>USN:</b> {{ p.usn }} &middot; <b>Team:</b> {{ p.team }} ({{ p.category }}'s {{ p.sport }}) &middot; <b>Position:</b> {{ p.position }} &middot; <b>Jersey:</b> #{{ p.jersey }}</p>
+<div class="stats"><div class="stat"><b>{{ total }}</b>total {{ unit }}</div><div class="stat"><b>{{ log|length }}</b>matches listed</div></div>
+<table>
+  <tr><th>Date</th><th>Match</th><th>Against</th><th>Status</th><th>{{ unit|capitalize }}</th></tr>
+  {% for e in log %}
+  <tr><td>{{ e.start_date }}</td><td><a href="{{ url_for('event', event_id=e.id) }}">{{ e.title }}</a></td>
+      <td>{{ e.b_name if e.a_name == p.team else e.a_name }}</td><td>{{ e.status|capitalize }}</td>
+      <td>{% if e.status == 'past' %}{{ pts.get(e.id, 0) }}{% else %}-{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

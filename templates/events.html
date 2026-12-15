@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Events</h2>
+<p class="filters">
+  {% for key, label in [('all','All'), ('past','Past'), ('ongoing','Live'), ('upcoming','Upcoming')] %}
+    <a class="chip {% if key == status %}on{% endif %}" href="{{ url_for('events', status=key) }}">{{ label }}</a>
+  {% endfor %}
+</p>
+<form method="get" class="filters">
+  <label>Sport <select name="sport" onchange="this.form.submit()">
+    <option value="">All</option>
+    {% for s in sports %}<option {% if s == sport %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select></label>
+</form>
+<table>
+  <tr><th>Date</th><th>Time</th><th>Match</th><th>Teams</th><th>Score</th><th>Status</th><th></th></tr>
+  {% for e in evs %}
+  <tr>
+    <td>{{ e.start_date }}</td><td>{{ e.start_clock }} - {{ e.end_clock }}</td><td>{{ e.icon }} {{ e.title }}</td><td>{{ e.a_name }} vs {{ e.b_name }}</td>
+    <td>{% if e.shown_a is not none %}{{ e.shown_a }} - {{ e.shown_b }} {{ e.unit }}{% else %}-{% endif %}</td>
+    <td>{{ 'LIVE' if e.status == 'ongoing' else e.status|capitalize }}{% if e.winner %}: {{ e.winner }}{% endif %}</td>
+    <td><a href="{{ url_for('event', event_id=e.id) }}">Open</a></td>
+  </tr>
+  {% else %}<tr><td colspan="7">No events found.</td></tr>{% endfor %}
+</table>
+{% endblock %}

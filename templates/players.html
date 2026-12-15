@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Player Search</h2>
+<form method="get" class="filters">
+  <input type="text" name="q" value="{{ q }}" placeholder="Name, USN or team">
+  <select name="sport"><option value="">All sports</option>{% for s in sports %}<option {% if s == sport %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <button class="btn" type="submit">Search</button>
+</form>
+<table>
+  <tr><th>Name</th><th>USN</th><th>Team</th><th>Sport</th><th>Position</th></tr>
+  {% for p in rows %}
+  <tr><td><a href="{{ url_for('player', player_id=p.id) }}">{{ p.name }}</a></td><td>{{ p.usn }}</td><td>{{ p.team }}</td>
+      <td>{{ p.category }}'s {{ p.sport }}</td><td>{{ p.position }}</td></tr>
+  {% else %}<tr><td colspan="5">No players found.</td></tr>{% endfor %}
+</table>
+{% endblock %}

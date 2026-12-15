@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ ev.title }} <span class="livetag {{ ev.status }}">{{ 'LIVE' if ev.status == 'ongoing' else ev.status|upper }}</span></h2>
+<p><b>{{ ev.tournament }}</b></p>
+<p><b>Date:</b> {{ ev.start_date }} &middot; <b>Time:</b> {{ ev.start_clock }} - {{ ev.end_clock }} &middot; <b>Location:</b> {{ ev.venue }}</p>
+
+{% if ev.shown_a is not none %}
+<section class="result">
+  <h3>{{ 'Live Score' if ev.status == 'ongoing' else 'Final Score' }} ({{ ev.unit }})</h3>
+  <p class="score">{{ ev.a_name }} <b>{{ ev.shown_a }}</b> : <b>{{ ev.shown_b }}</b> {{ ev.b_name }}</p>
+  {% if ev.status == 'ongoing' %}
+    <div class="progress"><div style="width: {{ ev.progress }}%"></div></div>
+    <p>Ends in <b class="cd" data-seconds="{{ ev.countdown }}"></b></p>
+  {% else %}
+    <p>Winning team: <b>{{ ev.winner }}</b></p>
+  {% endif %}
+</section>
+{% elif ev.status == 'upcoming' %}
+<p>Starts in <b class="cd" data-seconds="{{ ev.countdown }}"></b></p>
+{% endif %}
+
+<div class="teams">
+  {% for name, rows in teams %}
+  <section>
+    <h3>{{ name }} - Team Details</h3>
+    <table>
+      <tr><th>#</th><th>Name</th><th>USN</th><th>Position</th>{% if ev.status == 'past' and ev.track %}<th>{{ ev.unit|capitalize }}</th>{% endif %}</tr>
+      {% for p in rows %}
+      <tr><td>{{ p.jersey }}</td><td><a href="{{ url_for('player', player_id=p.id) }}">{{ p.name }}</a></td><td>{{ p.usn }}</td><td>{{ p.position }}</td>
+      {% if ev.status == 'past' and ev.track %}<td>{{ p.pts or '' }}</td>{% endif %}</tr>
+      {% endfor %}
+    </table>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

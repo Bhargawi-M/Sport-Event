@@ -1,0 +1,12 @@
+Put it online (free, no laptop needed)
+
+1. Create a GitHub account, make a new repo, upload ALL files in this folder (keep sports.db, static/, templates/).
+2. Render (easiest for Flask):
+   render.com > New > Web Service > connect the repo
+   Build command: pip install -r requirements.txt
+   Start command: gunicorn app:app
+   Free plan > Deploy. You get a https://yourname.onrender.com link.
+   (Free plan sleeps after 15 min idle; first visit then takes ~30s.)
+3. Vercel (also works): vercel.com > Add New Project > import the repo > Deploy.
+   It is read-only there, which is fine because the site only reads sports.db.
+To change matches: edit EVENTS in seed.py, run python3 seed.py on your laptop, upload the new sports.db to GitHub; the site redeploys itself.
