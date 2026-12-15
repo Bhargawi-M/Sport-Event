@@ -88,17 +88,32 @@ def read_sheet(ws):
     return [{h: c for h, c in zip(header, r) if h}
             for r in rows if r and any(text(c) for c in r)]          # skip empty rows
 
+def download_sheet(url):
+    """Download the Google Sheet as an .xlsx file in memory. Returns None if it fails."""
+    import io, urllib.request
+    try:
+        with urllib.request.urlopen(url, timeout=20) as resp:
+            return io.BytesIO(resp.read())
+    except Exception as e:
+        print(f"  could not download the Google Sheet ({e}); using the local file instead")
+        return None
+
 def load_tables():
     """-> (events rows, players rows, stats rows, where they came from)"""
-    if os.path.exists(XLSX):
+    url = os.environ.get("SHEET_URL", "").strip()
+    source = download_sheet(url) if url else None
+    label = "the Google Sheet"
+    if source is None and os.path.exists(XLSX):
+        source, label = XLSX, "sports_data.xlsx"
+    if source is not None:
         try:
             from openpyxl import load_workbook
         except ImportError:
             sys.exit("To read Excel files install openpyxl:  pip install openpyxl")
-        wb = load_workbook(XLSX, data_only=True)
+        wb = load_workbook(source, data_only=True)
         sheets = {n.lower(): wb[n] for n in wb.sheetnames}
         get = lambda name: read_sheet(sheets[name]) if name in sheets else []
-        return get("events"), get("players"), get("stats"), "sports_data.xlsx"
+        return get("events"), get("players"), get("stats"), label
     def get(name):
         path = os.path.join(BASE, name + ".csv")
         return read_csv(path) if os.path.exists(path) else []
@@ -211,9 +226,10 @@ def main():
     print(f"Events from {source if ev_rows else 'the built-in sample list'}, "
           f"players from {source if pl_rows else 'the generator'}")
 
-    if os.path.exists(DB_PATH):
-        os.remove(DB_PATH)
-    db = sqlite3.connect(DB_PATH)
+    tmp_path = DB_PATH + ".building"
+    if os.path.exists(tmp_path):
+        os.remove(tmp_path)
+    db = sqlite3.connect(tmp_path)
     db.executescript(SCHEMA)
     teams, by_usn = {}, {}
 
@@ -248,6 +264,7 @@ def main():
                     db.execute("INSERT INTO stats VALUES (?,?,?)", (eid, pid, pts))
     db.commit()
     db.close()
+    os.replace(tmp_path, DB_PATH)                         # instant, safe swap
     print(f"Created {DB_PATH}: {len(events)} events, {len(by_usn)} players")
 
 def write_template():
