@@ -101,3 +101,28 @@ i.a { background: var(--navy); display: inline-block; } i.b { background: var(--
   header { padding: 14px 16px; } table { display: block; overflow-x: auto; }
   .crow { flex-wrap: wrap; } .clabel, .cscore { width: 100%; text-align: left; } .cbar { width: 100%; flex: none; }
 }
+/* ---- Home page: each card scrolls on its own, scrollbar hidden ---- */
+.cards .card {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 160px);
+  min-height: 420px;
+  overflow: hidden;
+}
+.cards .card > .badge,
+.cards .card > .btn { align-self: flex-start; flex-shrink: 0; }
+.cards .card > .btn { margin-top: 12px; }
+.cards .card .scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 24px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+          mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+}
+.cards .card .scroll::-webkit-scrollbar { display: none; }
+@media (max-width: 900px) {
+  .cards .card { height: auto; max-height: 75vh; }
+}
