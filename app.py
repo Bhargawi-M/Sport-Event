@@ -1,4 +1,4 @@
-import argparse, csv, io, os
+import argparse, csv, io, os, threading, time
 from datetime import datetime
 from flask import Flask, render_template, request, abort, jsonify, Response, url_for
 import clock, logic, seed
@@ -7,6 +7,25 @@ from db import DB_PATH, query
 app = Flask(__name__)
 if not os.path.exists(DB_PATH):
     seed.main()
+
+# Auto-refresh: if SHEET_URL (your Google Sheet) is set, re-read it every REFRESH_SECONDS (default 5 min).
+REFRESH_SECONDS = int(os.environ.get("REFRESH_SECONDS", "300"))
+_last_refresh, _refreshing = time.time(), threading.Lock()
+
+def _refresh():
+    try:
+        seed.main()
+    except BaseException as e:                      # bad sheet / no internet: keep showing the old data
+        print("Sheet refresh failed, keeping old data:", e)
+    finally:
+        _refreshing.release()
+
+@app.before_request
+def auto_refresh():
+    global _last_refresh
+    if os.environ.get("SHEET_URL") and time.time() - _last_refresh > REFRESH_SECONDS and _refreshing.acquire(blocking=False):
+        _last_refresh = time.time()
+        threading.Thread(target=_refresh, daemon=True).start()   # runs in the background, visitors never wait
 
 @app.context_processor
 def inject_clock():
