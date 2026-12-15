@@ -5,6 +5,7 @@
   <div class="card past">
     <span class="badge">Past Events ({{ past|length }})</span>
     <h2>Results</h2>
+    <div class="scroll">
     {% for e in past %}
       <a class="res" href="{{ url_for('event', event_id=e.id) }}">
         <div class="res-top">
@@ -23,12 +24,14 @@
         {% endif %}
       </a>
     {% else %}<p>No finished matches yet.</p>{% endfor %}
+    </div>
     <a class="btn" href="{{ url_for('events', status='past') }}">All past events</a>
   </div>
 
   <div class="card ongoing">
     <span class="badge">Ongoing Events ({{ live|length }})</span>
     <h2>Live now</h2>
+    <div class="scroll">
     {% for e in live %}
       <div class="ev">
         <h3>{{ e.icon }} {{ e.title }} <span class="livetag live">LIVE</span></h3>
@@ -47,12 +50,14 @@
       <p>No match in progress.</p>
       {% if upcoming %}<p class="count">Next up: <b>{{ upcoming[0].title }}</b> in <b class="cd" data-seconds="{{ upcoming[0].countdown }}"></b></p>{% endif %}
     {% endfor %}
+    </div>
     <a class="btn" href="{{ url_for('events', status='ongoing') }}">All live events</a>
   </div>
 
   <div class="card upcoming">
     <span class="badge">Upcoming Events ({{ upcoming|length }})</span>
     <h2>Coming up</h2>
+    <div class="scroll">
     {% for e in upcoming %}
       <div class="ev">
         <h3>{{ e.icon }} {{ e.title }}</h3>
@@ -68,6 +73,7 @@
         <a class="btn" href="{{ url_for('event', event_id=e.id) }}">View teams &amp; players</a>
       </div>
     {% else %}<p>Nothing scheduled.</p>{% endfor %}
+    </div>
     <a class="btn" href="{{ url_for('events', status='upcoming') }}">All upcoming events</a>
   </div>
 
