@@ -50,7 +50,7 @@ def enrich(e, now):
     if e["status"] == "upcoming" or e["score_a"] is None:
         e["shown_a"] = e["shown_b"] = None
     else:
-        e["shown_a"], e["shown_b"] = int(e["score_a"] * frac), int(e["score_b"] * frac)
+        e["shown_a"], e["shown_b"] = e["score_a"], e["score_b"]
 
     e["winner"] = None
     if e["status"] == "past" and e["score_a"] is not None:
